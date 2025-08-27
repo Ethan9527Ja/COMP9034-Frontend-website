@@ -1,17 +1,14 @@
-import React from 'react'
 import {
   Box,
   Card,
   CardContent,
   Typography,
-  Alert,
   Paper,
   Grid,
   Chip,
 } from '@mui/material'
-import { CalendarMonth, Schedule, Info } from '@mui/icons-material'
+import { CalendarMonth, Schedule } from '@mui/icons-material'
 import { CurrentUser } from '../types/api'
-import { DemoAlert } from '../components/DemoAlert'
 
 interface RosterProps {
   currentUser: CurrentUser
@@ -94,7 +91,6 @@ export function Roster({ currentUser }: RosterProps) {
       </Paper>
 
       {/* Demo Mode Alert */}
-      <DemoAlert page="roster" />
 
       {/* Schedule Cards */}
       <Grid container spacing={2}>

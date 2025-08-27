@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Box,
   Card,
@@ -25,7 +25,6 @@ import { enqueueEvent } from '../offline/sync'
 import { eventApi } from '../api/client'
 import { formatDateTime } from '../utils/time'
 import { useQuery } from '@tanstack/react-query'
-import { DemoAlert } from '../components/DemoAlert'
 
 interface StationProps {
   currentUser: CurrentUser
@@ -47,70 +46,22 @@ export function Station({ currentUser }: StationProps) {
     status: 'clocked_out',
   })
 
-  // Mock recent events for demonstration
-  const mockRecentEvents = [
-    {
-      eventId: 101,
-      staffId: currentUser.staffId,
-      timeStamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-      eventType: 'OUT',
-      reason: 'End of shift',
-      deviceId: 1,
-      adminId: 0,
-    },
-    {
-      eventId: 100,
-      staffId: currentUser.staffId,
-      timeStamp: new Date(Date.now() - 13 * 60 * 60 * 1000).toISOString(),
-      eventType: 'BREAK_END',
-      reason: '',
-      deviceId: 1,
-      adminId: 0,
-    },
-    {
-      eventId: 99,
-      staffId: currentUser.staffId,
-      timeStamp: new Date(Date.now() - 14 * 60 * 60 * 1000).toISOString(),
-      eventType: 'BREAK_START',
-      reason: 'Lunch break',
-      deviceId: 1,
-      adminId: 0,
-    },
-    {
-      eventId: 98,
-      staffId: currentUser.staffId,
-      timeStamp: new Date(Date.now() - 21 * 60 * 60 * 1000).toISOString(),
-      eventType: 'IN',
-      reason: '',
-      deviceId: 1,
-      adminId: 0,
-    },
-  ]
+  // Fetch recent events from API
+  const { data: recentEvents = [], refetch: refetchEvents } = useQuery({
+    queryKey: ['events', 'recent', currentUser.staffId],
+    queryFn: async () => {
+      const today = new Date()
+      const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
 
-  // Use mock data directly (no API calls for demo)
-  const recentEvents = mockRecentEvents
-  const refetchEvents = () => {
-    console.log('Refetch events (demo mode)')
-  }
-
-  // Optional: Keep API call disabled for demo
-  // const { data: recentEvents = mockRecentEvents, refetch: refetchEvents } =
-  //   useQuery({
-  //     queryKey: ['events', 'recent', currentUser.staffId],
-  //     queryFn: async () => {
-  //       const today = new Date()
-  //       const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
-  //
-  //       return eventApi.getAll({
-  //         staffId: currentUser.staffId,
-  //         from: yesterday.toISOString(),
-  //         to: today.toISOString(),
-  //       })
-  //     },
-  //     retry: 0,
-  //     refetchOnWindowFocus: false,
-  //     enabled: false
-  //   })
+      return eventApi.getAll({
+        staffId: currentUser.staffId,
+        from: yesterday.toISOString(),
+        to: today.toISOString(),
+      })
+    },
+    retry: 1,
+    refetchOnWindowFocus: false,
+  })
 
   // Determine work status from recent events
   useEffect(() => {
@@ -229,9 +180,6 @@ export function Station({ currentUser }: StationProps) {
           Clock Station - Staff ID: {currentUser.staffId}
         </Typography>
       </Paper>
-
-      {/* Demo Mode Alert */}
-      <DemoAlert page="station" />
 
       {/* Current Status */}
       <Card sx={{ mb: 3 }}>

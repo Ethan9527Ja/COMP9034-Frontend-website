@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   Box,
   Card,
@@ -16,7 +16,6 @@ import {
   Button,
   TextField,
   InputAdornment,
-  Alert,
   Select,
   MenuItem,
   FormControl,
@@ -32,13 +31,12 @@ import {
 } from '@mui/icons-material'
 import { CurrentUser, Event } from '../types/api'
 import { formatDateTime } from '../utils/time'
-import { DemoAlert } from '../components/DemoAlert'
 
 interface AdminEventsProps {
   currentUser: CurrentUser
 }
 
-export function AdminEvents({ currentUser }: AdminEventsProps) {
+export function AdminEvents({ currentUser: _currentUser }: AdminEventsProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [eventTypeFilter, setEventTypeFilter] = useState('all')
 
@@ -217,7 +215,6 @@ export function AdminEvents({ currentUser }: AdminEventsProps) {
       </Paper>
 
       {/* Demo Mode Alert */}
-      <DemoAlert page="adminEvents" />
 
       {/* Stats Cards */}
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>

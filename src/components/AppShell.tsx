@@ -31,7 +31,6 @@ import {
 } from '@mui/icons-material'
 import { CurrentUser } from '../types/api'
 import { NetworkBadge } from './NetworkBadge'
-import { BackendStatus } from './BackendStatus'
 
 const drawerWidth = 240
 
@@ -241,7 +240,6 @@ export function AppShell({ currentUser, onLogout }: AppShellProps) {
               ?.text || 'Assignment App'}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <BackendStatus />
             <NetworkBadge />
           </Box>
         </Toolbar>

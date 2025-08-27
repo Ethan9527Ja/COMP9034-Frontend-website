@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Box,
   Card,
@@ -15,19 +15,20 @@ import {
   Grid,
 } from '@mui/material'
 import { Receipt, Download, Info } from '@mui/icons-material'
-import { useQuery } from '@tanstack/react-query'
-import { eventApi, staffApi } from '../api/client'
+
 import { calculateAllWorkHours, formatHours } from '../utils/time'
 import { DateRangePicker } from '../components/DateRangePicker'
 import { ExportCsvButton } from '../components/ExportCsvButton'
-import { DemoAlert } from '../components/DemoAlert'
+
 import { CurrentUser } from '../types/api'
 
 interface ManagerPayslipsProps {
   currentUser: CurrentUser
 }
 
-export function ManagerPayslips({ currentUser }: ManagerPayslipsProps) {
+export function ManagerPayslips({
+  currentUser: _currentUser,
+}: ManagerPayslipsProps) {
   const [startDate, setStartDate] = useState<Date | null>(() => {
     const date = new Date()
     date.setDate(date.getDate() - 7)
@@ -185,7 +186,6 @@ export function ManagerPayslips({ currentUser }: ManagerPayslipsProps) {
       </Paper>
 
       {/* Demo Mode Alert */}
-      <DemoAlert page="payslips" />
 
       {/* Date Range Selector */}
       <Card sx={{ mb: 3 }}>

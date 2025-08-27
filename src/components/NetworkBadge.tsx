@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Badge,
   IconButton,
@@ -12,23 +12,15 @@ import {
   Typography,
   Box,
 } from '@mui/material'
-import {
-  Wifi,
-  WifiOff,
-  CloudQueue,
-  CloudDone,
-  Sync,
-  Warning,
-  Info,
-} from '@mui/icons-material'
+import { Wifi, WifiOff, CloudQueue, Sync, Warning } from '@mui/icons-material'
 import { getSyncStatus, flushQueue, type SyncStatus } from '../offline/sync'
 import { formatDateTime } from '../utils/time'
 import { useBackendConnection } from '../hooks/useBackendConnection'
 
 export function NetworkBadge() {
-  const { isDemoMode, isConnected, checkConnection } = useBackendConnection()
+  const { isConnected: backendConnected } = useBackendConnection()
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
-    isOnline: isDemoMode ? false : navigator.onLine,
+    isOnline: navigator.onLine && backendConnected,
     queueLength: 0,
     lastSync: null,
     isSyncing: false,
@@ -39,39 +31,31 @@ export function NetworkBadge() {
   // Update sync status periodically
   useEffect(() => {
     const updateStatus = async () => {
-      if (isDemoMode) {
-        // Demo mode: Show offline status with explanation
-        setSyncStatus({
-          isOnline: false,
-          queueLength: 0,
-          lastSync: null,
-          isSyncing: false,
-        })
-      } else {
-        const status = await getSyncStatus()
-        setSyncStatus(status)
-      }
+      const status = await getSyncStatus()
+      // Override isOnline with actual backend connection status
+      setSyncStatus({
+        ...status,
+        isOnline: navigator.onLine && backendConnected,
+      })
     }
 
     updateStatus()
 
-    if (!isDemoMode) {
-      const interval = setInterval(updateStatus, 5000) // Update every 5 seconds
+    const interval = setInterval(updateStatus, 5000) // Update every 5 seconds
 
-      // Listen for online/offline events
-      const handleOnline = () => updateStatus()
-      const handleOffline = () => updateStatus()
+    // Listen for online/offline events
+    const handleOnline = () => updateStatus()
+    const handleOffline = () => updateStatus()
 
-      window.addEventListener('online', handleOnline)
-      window.addEventListener('offline', handleOffline)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
 
-      return () => {
-        clearInterval(interval)
-        window.removeEventListener('online', handleOnline)
-        window.removeEventListener('offline', handleOffline)
-      }
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
     }
-  }, [isDemoMode])
+  }, [backendConnected])
 
   const handleManualSync = async () => {
     if (!syncStatus.isOnline || syncStatus.isSyncing) return
@@ -90,10 +74,6 @@ export function NetworkBadge() {
   }
 
   const getStatusIcon = () => {
-    if (isDemoMode) {
-      return <Info color="primary" />
-    }
-
     if (!syncStatus.isOnline) {
       return <WifiOff color="error" />
     }
@@ -110,12 +90,12 @@ export function NetworkBadge() {
   }
 
   const getStatusText = () => {
-    if (isDemoMode) {
-      return 'Demo Mode'
+    if (!navigator.onLine) {
+      return 'No Network'
     }
 
-    if (!syncStatus.isOnline) {
-      return 'Offline'
+    if (!backendConnected) {
+      return 'Backend Offline'
     }
 
     if (syncStatus.isSyncing || isManualSyncing) {
@@ -130,7 +110,6 @@ export function NetworkBadge() {
   }
 
   const getStatusColor = (): 'success' | 'warning' | 'error' | 'default' => {
-    if (isDemoMode) return 'default'
     if (!syncStatus.isOnline) return 'error'
     if (syncStatus.queueLength > 0) return 'warning'
     return 'success'
@@ -164,58 +143,22 @@ export function NetworkBadge() {
               />
             </Box>
 
-            {isDemoMode ? (
-              <>
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ mb: 1 }}
-                >
-                  Mode: Demo Mode (No Backend)
-                </Typography>
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ mb: 1 }}
-                >
-                  Data: Using Mock Data
-                </Typography>
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ mb: 1 }}
-                >
-                  Offline Events: Stored Locally
-                </Typography>
-              </>
-            ) : (
-              <>
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ mb: 1 }}
-                >
-                  Network: {syncStatus.isOnline ? 'Connected' : 'Disconnected'}
-                </Typography>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
+              Network: {navigator.onLine ? 'Connected' : 'Disconnected'}
+            </Typography>
 
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ mb: 1 }}
-                >
-                  Queue: {syncStatus.queueLength} events pending
-                </Typography>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
+              Backend: {backendConnected ? 'Connected' : 'Disconnected'}
+            </Typography>
 
-                {syncStatus.lastSync && (
-                  <Typography
-                    variant="body2"
-                    color="textSecondary"
-                    sx={{ mb: 1 }}
-                  >
-                    Last sync: {formatDateTime(syncStatus.lastSync)}
-                  </Typography>
-                )}
-              </>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
+              Queue: {syncStatus.queueLength} events pending
+            </Typography>
+
+            {syncStatus.lastSync && (
+              <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
+                Last sync: {formatDateTime(syncStatus.lastSync)}
+              </Typography>
             )}
 
             {syncStatus.queueLength > 0 && (
@@ -239,7 +182,7 @@ export function NetworkBadge() {
           </Box>
         </DialogContent>
         <DialogActions>
-          {!isDemoMode && syncStatus.isOnline && syncStatus.queueLength > 0 && (
+          {syncStatus.isOnline && syncStatus.queueLength > 0 && (
             <Button
               onClick={handleManualSync}
               disabled={syncStatus.isSyncing || isManualSyncing}
@@ -247,11 +190,6 @@ export function NetworkBadge() {
             >
               {isManualSyncing ? 'Syncing...' : 'Sync Now'}
             </Button>
-          )}
-          {isDemoMode && (
-            <Typography variant="caption" color="textSecondary" sx={{ mr: 2 }}>
-              💡 This is a demonstration without real backend connectivity
-            </Typography>
           )}
           <Button onClick={() => setDialogOpen(false)}>Close</Button>
         </DialogActions>

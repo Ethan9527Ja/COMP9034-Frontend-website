@@ -1,45 +1,60 @@
 import { useState, useEffect, useCallback } from 'react'
-import {
-  checkBackendConnection,
-  isDemoModeSync,
-  forceConnectionCheck,
-  getBackendStatus,
-} from '../config/demo'
 
 export interface BackendConnectionState {
   isConnected: boolean
-  isDemoMode: boolean
   isChecking: boolean
   lastCheck: number
   error: string | null
 }
 
+// Simple backend connection check
+const checkBackendConnection = async (): Promise<boolean> => {
+  try {
+    const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000'
+
+    const response = await fetch(`${baseURL}/api/Staffs?limit=1`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      signal: AbortSignal.timeout(5000), // 5 second timeout
+    })
+
+    const isConnected = response.status !== 0 && response.status < 600
+    console.log(
+      `Backend connection check: ${isConnected ? 'Connected' : 'Failed'}`,
+      {
+        status: response.status,
+        url: `${baseURL}/api/Staffs`,
+      }
+    )
+
+    return isConnected
+  } catch (error) {
+    console.log('Backend connection check failed:', error)
+    return false
+  }
+}
+
 export const useBackendConnection = () => {
   const [state, setState] = useState<BackendConnectionState>({
     isConnected: false,
-    isDemoMode: true,
     isChecking: false,
     lastCheck: 0,
     error: null,
   })
 
   // Check connection status
-  const checkConnection = useCallback(async (force = false) => {
+  const checkConnection = useCallback(async () => {
     setState(prev => ({ ...prev, isChecking: true, error: null }))
 
     try {
-      const isConnected = force
-        ? await forceConnectionCheck()
-        : await checkBackendConnection()
-
-      const isDemoMode = isDemoModeSync()
-      const status = getBackendStatus()
+      const isConnected = await checkBackendConnection()
 
       setState({
         isConnected,
-        isDemoMode,
         isChecking: false,
-        lastCheck: status.lastCheck,
+        lastCheck: Date.now(),
         error: null,
       })
 
@@ -58,11 +73,6 @@ export const useBackendConnection = () => {
     }
   }, [])
 
-  // Force connection check
-  const forceCheck = useCallback(() => {
-    return checkConnection(true)
-  }, [checkConnection])
-
   // Initialize and set up periodic checks
   useEffect(() => {
     // Initial check
@@ -80,14 +90,13 @@ export const useBackendConnection = () => {
 
     // Check when network status changes
     const handleOnline = () => {
-      setTimeout(() => checkConnection(true), 1000) // Delay to allow network to stabilize
+      setTimeout(() => checkConnection(), 1000) // Delay to allow network to stabilize
     }
 
     const handleOffline = () => {
       setState(prev => ({
         ...prev,
         isConnected: false,
-        isDemoMode: true,
       }))
     }
 
@@ -105,6 +114,6 @@ export const useBackendConnection = () => {
 
   return {
     ...state,
-    checkConnection: forceCheck,
+    checkConnection,
   }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
   BrowserRouter as Router,
   Routes,
@@ -37,7 +37,7 @@ import { startAutoSync, stopAutoSync } from './offline/sync'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: (failureCount, error) => {
+      retry: failureCount => {
         // Don't retry if we're offline
         if (!navigator.onLine) return false
         // Only retry up to 3 times

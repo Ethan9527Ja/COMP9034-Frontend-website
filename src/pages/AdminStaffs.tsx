@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   Box,
   Card,
@@ -15,117 +15,26 @@ import {
   TextField,
   Grid,
   Chip,
-  Alert,
 } from '@mui/material'
-import { People, Add, Search, Info } from '@mui/icons-material'
+import { People, Add, Search } from '@mui/icons-material'
 import { useQuery } from '@tanstack/react-query'
 import { staffApi } from '../api/client'
 import { CurrentUser } from '../types/api'
-import { DemoAlert } from '../components/DemoAlert'
 
 interface AdminStaffsProps {
   currentUser: CurrentUser
 }
 
-export function AdminStaffs({ currentUser }: AdminStaffsProps) {
+export function AdminStaffs({ currentUser: _currentUser }: AdminStaffsProps) {
   const [searchQuery, setSearchQuery] = useState('')
 
-  // Mock staff data for demonstration
-  const mockStaffs = [
-    {
-      staffId: 1001,
-      firstName: 'John',
-      lastName: 'Smith',
-      email: 'john.smith@company.com',
-      role: 'Employee',
-      contractType: 'Full-time',
-      standardPayRate: 25.5,
-      isActive: true,
-    },
-    {
-      staffId: 1002,
-      firstName: 'Sarah',
-      lastName: 'Johnson',
-      email: 'sarah.johnson@company.com',
-      role: 'Supervisor',
-      contractType: 'Full-time',
-      standardPayRate: 32.0,
-      isActive: true,
-    },
-    {
-      staffId: 1003,
-      firstName: 'Mike',
-      lastName: 'Brown',
-      email: 'mike.brown@company.com',
-      role: 'Employee',
-      contractType: 'Part-time',
-      standardPayRate: 22.75,
-      isActive: true,
-    },
-    {
-      staffId: 1004,
-      firstName: 'Emily',
-      lastName: 'Davis',
-      email: 'emily.davis@company.com',
-      role: 'Team Lead',
-      contractType: 'Full-time',
-      standardPayRate: 35.0,
-      isActive: true,
-    },
-    {
-      staffId: 1005,
-      firstName: 'David',
-      lastName: 'Wilson',
-      email: 'david.wilson@company.com',
-      role: 'Employee',
-      contractType: 'Full-time',
-      standardPayRate: 24.0,
-      isActive: false,
-    },
-    {
-      staffId: 1006,
-      firstName: 'Lisa',
-      lastName: 'Chen',
-      email: 'lisa.chen@company.com',
-      role: 'Employee',
-      contractType: 'Full-time',
-      standardPayRate: 26.5,
-      isActive: true,
-    },
-    {
-      staffId: 8001,
-      firstName: 'Manager',
-      lastName: 'Demo',
-      email: 'manager@company.com',
-      role: 'Manager',
-      contractType: 'Full-time',
-      standardPayRate: 45.0,
-      isActive: true,
-    },
-    {
-      staffId: 9001,
-      firstName: 'Admin',
-      lastName: 'User',
-      email: 'admin@company.com',
-      role: 'Administrator',
-      contractType: 'Full-time',
-      standardPayRate: 50.0,
-      isActive: true,
-    },
-  ]
-
-  // Use mock data directly (no API calls for demo)
-  const staffs = mockStaffs
-  const isLoading = false
-
-  // Optional: Keep API call disabled for demo
-  // const { data: staffs = mockStaffs, isLoading } = useQuery({
-  //   queryKey: ['staffs'],
-  //   queryFn: () => staffApi.getAll(),
-  //   retry: 0,
-  //   refetchOnWindowFocus: false,
-  //   enabled: false
-  // })
+  // Fetch staff data from API
+  const { data: staffs = [], isLoading } = useQuery({
+    queryKey: ['staffs'],
+    queryFn: () => staffApi.getAll(),
+    retry: 1,
+    refetchOnWindowFocus: false,
+  })
 
   // Filter staffs based on search query
   const filteredStaffs = staffs.filter(
@@ -158,7 +67,6 @@ export function AdminStaffs({ currentUser }: AdminStaffsProps) {
       </Paper>
 
       {/* Demo Mode Alert */}
-      <DemoAlert page="adminStaffs" />
 
       {/* Controls */}
       <Card sx={{ mb: 3 }}>

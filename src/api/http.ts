@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // Create axios instance with base configuration
 const httpClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://flindersdevops.azurewebsites.net',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -11,7 +11,7 @@ const httpClient = axios.create({
 
 // Request interceptor for adding auth headers if needed
 httpClient.interceptors.request.use(
-  (config) => {
+  config => {
     // Add any auth headers here if needed
     // const token = localStorage.getItem('authToken')
     // if (token) {
@@ -19,22 +19,22 @@ httpClient.interceptors.request.use(
     // }
     return config
   },
-  (error) => {
+  error => {
     return Promise.reject(error)
   }
 )
 
 // Response interceptor for handling errors
 httpClient.interceptors.response.use(
-  (response) => {
+  response => {
     return response
   },
-  (error) => {
+  error => {
     if (!navigator.onLine) {
       console.warn('Network request failed - device is offline')
       return Promise.reject(new Error('Device is offline'))
     }
-    
+
     if (error.response) {
       // The request was made and the server responded with a status code
       // that falls out of the range of 2xx
@@ -43,7 +43,9 @@ httpClient.interceptors.response.use(
     } else if (error.request) {
       // The request was made but no response was received
       console.error('Network Error:', error.request)
-      return Promise.reject(new Error('Network error - please check your connection'))
+      return Promise.reject(
+        new Error('Network error - please check your connection')
+      )
     } else {
       // Something happened in setting up the request that triggered an Error
       console.error('Request Error:', error.message)
@@ -52,4 +54,4 @@ httpClient.interceptors.response.use(
   }
 )
 
-export { httpClient } 
+export { httpClient }

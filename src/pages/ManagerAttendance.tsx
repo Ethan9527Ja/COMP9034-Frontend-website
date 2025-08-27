@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Box,
   Card,
@@ -12,23 +12,23 @@ import {
   TableHead,
   TableRow,
   Alert,
-  Button,
   Grid,
 } from '@mui/material'
 import { EventNote, Download, Warning } from '@mui/icons-material'
-import { useQuery } from '@tanstack/react-query'
-import { eventApi, staffApi } from '../api/client'
+
 import { calculateAllWorkHours, formatHours } from '../utils/time'
 import { DateRangePicker } from '../components/DateRangePicker'
 import { ExportCsvButton } from '../components/ExportCsvButton'
-import { DemoAlert } from '../components/DemoAlert'
-import { CurrentUser, WorkHoursData } from '../types/api'
+
+import { CurrentUser } from '../types/api'
 
 interface ManagerAttendanceProps {
   currentUser: CurrentUser
 }
 
-export function ManagerAttendance({ currentUser }: ManagerAttendanceProps) {
+export function ManagerAttendance({
+  currentUser: _currentUser,
+}: ManagerAttendanceProps) {
   const [startDate, setStartDate] = useState<Date | null>(() => {
     const date = new Date()
     date.setDate(date.getDate() - 7) // Default to last 7 days
@@ -190,7 +190,6 @@ export function ManagerAttendance({ currentUser }: ManagerAttendanceProps) {
       </Paper>
 
       {/* Demo Mode Alert */}
-      <DemoAlert page="attendance" />
 
       {/* Date Range Selector */}
       <Card sx={{ mb: 3 }}>

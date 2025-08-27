@@ -12,6 +12,7 @@ import {
   Chip,
   Avatar,
   Divider,
+  CircularProgress,
 } from '@mui/material'
 import {
   Dashboard,
@@ -22,8 +23,9 @@ import {
   TrendingUp,
   AccessTime,
 } from '@mui/icons-material'
+import { useQuery } from '@tanstack/react-query'
 import { CurrentUser } from '../types/api'
-import { DemoAlert } from '../components/DemoAlert'
+import { staffApi, deviceApi, eventApi } from '../api/client'
 
 interface ManagerDashboardProps {
   currentUser: CurrentUser
@@ -32,143 +34,34 @@ interface ManagerDashboardProps {
 export function ManagerDashboard({ currentUser }: ManagerDashboardProps) {
   console.log('ManagerDashboard rendering with user:', currentUser)
 
-  // Mock data for demonstration (since no backend available)
-  const mockDevices = [
-    {
-      deviceId: 1,
-      location: 'Main Entrance',
-      type: 'Biometric Scanner',
-      status: 'online',
-    },
-    {
-      deviceId: 2,
-      location: 'Office Floor 2',
-      type: 'Card Reader',
-      status: 'online',
-    },
-    {
-      deviceId: 3,
-      location: 'Warehouse Entry',
-      type: 'PIN Pad',
-      status: 'offline',
-    },
-    {
-      deviceId: 4,
-      location: 'Break Room',
-      type: 'Mobile Check-in',
-      status: 'online',
-    },
-    {
-      deviceId: 5,
-      location: 'Parking Lot',
-      type: 'QR Scanner',
-      status: 'online',
-    },
-  ]
+  // Fetch data from APIs
+  const { data: devices = [], isLoading: devicesLoading } = useQuery({
+    queryKey: ['devices'],
+    queryFn: () => deviceApi.getAll(),
+    retry: 1,
+  })
 
-  const mockStaffs = [
-    {
-      staffId: 1001,
-      firstName: 'John',
-      lastName: 'Smith',
-      role: 'Employee',
-      isActive: true,
-      email: 'john.smith@company.com',
-    },
-    {
-      staffId: 1002,
-      firstName: 'Sarah',
-      lastName: 'Johnson',
-      role: 'Supervisor',
-      isActive: true,
-      email: 'sarah.johnson@company.com',
-    },
-    {
-      staffId: 1003,
-      firstName: 'Mike',
-      lastName: 'Brown',
-      role: 'Employee',
-      isActive: true,
-      email: 'mike.brown@company.com',
-    },
-    {
-      staffId: 1004,
-      firstName: 'Emily',
-      lastName: 'Davis',
-      role: 'Team Lead',
-      isActive: true,
-      email: 'emily.davis@company.com',
-    },
-    {
-      staffId: 1005,
-      firstName: 'David',
-      lastName: 'Wilson',
-      role: 'Employee',
-      isActive: false,
-      email: 'david.wilson@company.com',
-    },
-    {
-      staffId: 1006,
-      firstName: 'Lisa',
-      lastName: 'Chen',
-      role: 'Employee',
-      isActive: true,
-      email: 'lisa.chen@company.com',
-    },
-  ]
+  const { data: staffs = [], isLoading: staffsLoading } = useQuery({
+    queryKey: ['staffs'],
+    queryFn: () => staffApi.getAll(),
+    retry: 1,
+  })
 
-  const mockRecentEvents = [
-    {
-      eventId: 1,
-      staffId: 1001,
-      timeStamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      eventType: 'IN',
-      reason: '',
-      deviceId: 1,
-      adminId: 0,
-    },
-    {
-      eventId: 2,
-      staffId: 1002,
-      timeStamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-      eventType: 'IN',
-      reason: '',
-      deviceId: 2,
-      adminId: 0,
-    },
-    {
-      eventId: 3,
-      staffId: 1003,
-      timeStamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
-      eventType: 'BREAK_START',
-      reason: 'Lunch break',
-      deviceId: 4,
-      adminId: 0,
-    },
-    {
-      eventId: 4,
-      staffId: 1006,
-      timeStamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-      eventType: 'IN',
-      reason: '',
-      deviceId: 1,
-      adminId: 0,
-    },
-    {
-      eventId: 5,
-      staffId: 1004,
-      timeStamp: new Date(Date.now() - 1.5 * 60 * 60 * 1000).toISOString(),
-      eventType: 'IN',
-      reason: '',
-      deviceId: 3,
-      adminId: 0,
-    },
-  ]
+  const { data: recentEvents = [], isLoading: eventsLoading } = useQuery({
+    queryKey: ['events', 'recent'],
+    queryFn: async () => {
+      const today = new Date()
+      const eightHoursAgo = new Date(today.getTime() - 8 * 60 * 60 * 1000)
 
-  // Use mock data directly (no API calls for demo)
-  const devices = mockDevices
-  const recentEvents = mockRecentEvents
-  const staffs = mockStaffs
+      return eventApi.getAll({
+        from: eightHoursAgo.toISOString(),
+        to: today.toISOString(),
+      })
+    },
+    retry: 1,
+  })
+
+  const isLoading = devicesLoading || staffsLoading || eventsLoading
 
   // Calculate metrics
   const onlineDevices = devices.filter(
@@ -218,6 +111,21 @@ export function ManagerDashboard({ currentUser }: ManagerDashboardProps) {
     },
   ]
 
+  if (isLoading) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '50vh',
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    )
+  }
+
   return (
     <Box>
       {/* Header */}
@@ -230,9 +138,6 @@ export function ManagerDashboard({ currentUser }: ManagerDashboardProps) {
           Welcome back, {currentUser.firstName} {currentUser.lastName}
         </Typography>
       </Paper>
-
-      {/* Demo Mode Alert */}
-      <DemoAlert page="dashboard" />
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>

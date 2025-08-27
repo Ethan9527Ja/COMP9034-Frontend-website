@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   Box,
   Card,
@@ -16,7 +16,6 @@ import {
   Button,
   TextField,
   InputAdornment,
-  Alert,
   Fab,
 } from '@mui/material'
 import {
@@ -28,13 +27,12 @@ import {
   Refresh,
 } from '@mui/icons-material'
 import { CurrentUser, Device } from '../types/api'
-import { DemoAlert } from '../components/DemoAlert'
 
 interface AdminDevicesProps {
   currentUser: CurrentUser
 }
 
-export function AdminDevices({ currentUser }: AdminDevicesProps) {
+export function AdminDevices({ currentUser: _currentUser }: AdminDevicesProps) {
   const [searchQuery, setSearchQuery] = useState('')
 
   // Mock devices data for demo
@@ -161,7 +159,6 @@ export function AdminDevices({ currentUser }: AdminDevicesProps) {
       </Paper>
 
       {/* Demo Mode Alert */}
-      <DemoAlert page="adminDevices" />
 
       {/* Stats Cards */}
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>

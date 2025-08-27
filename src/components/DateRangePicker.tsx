@@ -1,4 +1,3 @@
-import React from 'react'
 import { Box, Grid } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
@@ -22,7 +21,7 @@ export function DateRangePicker({
   onEndDateChange,
   label,
   maxDate,
-  minDate
+  minDate,
 }: DateRangePickerProps) {
   const handleStartDateChange = (date: Dayjs | null) => {
     onStartDateChange(date ? date.toDate() : null)
@@ -41,13 +40,15 @@ export function DateRangePicker({
               label={`${label || 'Date Range'} - From`}
               value={startDate ? dayjs(startDate) : null}
               onChange={handleStartDateChange}
-              maxDate={endDate ? dayjs(endDate) : maxDate ? dayjs(maxDate) : undefined}
+              maxDate={
+                endDate ? dayjs(endDate) : maxDate ? dayjs(maxDate) : undefined
+              }
               minDate={minDate ? dayjs(minDate) : undefined}
               slotProps={{
                 textField: {
                   fullWidth: true,
-                  size: 'small'
-                }
+                  size: 'small',
+                },
               }}
             />
           </Grid>
@@ -56,13 +57,19 @@ export function DateRangePicker({
               label={`${label || 'Date Range'} - To`}
               value={endDate ? dayjs(endDate) : null}
               onChange={handleEndDateChange}
-              minDate={startDate ? dayjs(startDate) : minDate ? dayjs(minDate) : undefined}
+              minDate={
+                startDate
+                  ? dayjs(startDate)
+                  : minDate
+                    ? dayjs(minDate)
+                    : undefined
+              }
               maxDate={maxDate ? dayjs(maxDate) : undefined}
               slotProps={{
                 textField: {
                   fullWidth: true,
-                  size: 'small'
-                }
+                  size: 'small',
+                },
               }}
             />
           </Grid>
@@ -70,4 +77,4 @@ export function DateRangePicker({
       </Box>
     </LocalizationProvider>
   )
-} 
+}

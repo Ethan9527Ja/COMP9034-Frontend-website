@@ -10,7 +10,7 @@ import {
   Alert,
   Container,
   Paper,
-  InputAdornment
+  InputAdornment,
 } from '@mui/material'
 import { Person, Lock } from '@mui/icons-material'
 import { CurrentUser, UserRole } from '../types/api'
@@ -62,27 +62,7 @@ export function Login({ onLogin }: LoginProps) {
       }
 
       // Try to fetch staff details from API
-      let staffDetails
-      try {
-        staffDetails = await staffApi.getById(staffIdNum)
-      } catch (apiError) {
-        // If API fails, create a mock user for demo purposes
-        console.warn('API call failed, using mock data:', apiError)
-        staffDetails = {
-          staffId: staffIdNum,
-          firstName: 'Demo',
-          lastName: 'User',
-          email: `user${staffIdNum}@example.com`,
-          phone: '0000000000',
-          address: 'Demo Address',
-          contractType: 'Full-time',
-          isActive: true,
-          role: 'employee',
-          standardHoursPerWeek: 40,
-          standardPayRate: 25.0,
-          overtimePayRate: 37.5
-        }
-      }
+      const staffDetails = await staffApi.getById(staffIdNum)
 
       const userRole = determineUserRole(staffIdNum)
       const currentUser: CurrentUser = {
@@ -90,11 +70,11 @@ export function Login({ onLogin }: LoginProps) {
         firstName: staffDetails.firstName,
         lastName: staffDetails.lastName,
         role: userRole,
-        pin: pin
+        pin: pin,
       }
 
       onLogin(currentUser)
-      
+
       // Navigate based on role
       switch (userRole) {
         case 'admin':
@@ -108,7 +88,6 @@ export function Login({ onLogin }: LoginProps) {
           navigate('/station')
           break
       }
-
     } catch (error) {
       console.error('Login error:', error)
       setError('Login failed. Please try again.')
@@ -118,7 +97,10 @@ export function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <Container maxWidth="sm" sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
+    <Container
+      maxWidth="sm"
+      sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center' }}
+    >
       <Paper elevation={8} sx={{ width: '100%', p: 4 }}>
         <Box sx={{ textAlign: 'center', mb: 4 }}>
           <Typography variant="h4" component="h1" gutterBottom>
@@ -139,7 +121,7 @@ export function Login({ onLogin }: LoginProps) {
                   variant="outlined"
                   type="number"
                   value={staffId}
-                  onChange={(e) => setStaffId(e.target.value)}
+                  onChange={e => setStaffId(e.target.value)}
                   required
                   disabled={isLoading}
                   InputProps={{
@@ -159,7 +141,7 @@ export function Login({ onLogin }: LoginProps) {
                   type="password"
                   inputProps={{ maxLength: 4, pattern: '[0-9]{4}' }}
                   value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                  onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
                   required
                   disabled={isLoading}
                   InputProps={{
@@ -189,20 +171,9 @@ export function Login({ onLogin }: LoginProps) {
                 </Button>
               </Box>
             </form>
-
-            <Box sx={{ mt: 4, p: 2, bgcolor: 'grey.100', borderRadius: 1 }}>
-              <Typography variant="subtitle2" gutterBottom>
-                Demo Credentials:
-              </Typography>
-              <Typography variant="body2" color="textSecondary">
-                Staff: 1001-7999 + any 4-digit PIN<br />
-                Manager: 8001-8999 + any 4-digit PIN<br />
-                Admin: 9001+ + any 4-digit PIN
-              </Typography>
-            </Box>
           </CardContent>
         </Card>
       </Paper>
     </Container>
   )
-} 
+}
